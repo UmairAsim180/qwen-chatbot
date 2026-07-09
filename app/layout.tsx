@@ -33,6 +33,7 @@ export default function RootLayout({
     <html
       lang="en"
       className={cn("h-full", "antialiased","dark", geistSans.variable, geistMono.variable, "font-sans", spaceGrotesk.variable)}
+      suppressHydrationWarning
     >
       <body className="min-h-full flex flex-col">
         {/* 2. Wrap the contents inside TooltipProvider inside the SidebarProvider */}

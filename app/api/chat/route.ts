@@ -1,13 +1,18 @@
 import { Chat } from "@/app/model/Chats";
+import { Memory } from "@/app/model/Memory";
 import connectDB from "@/app/utils/connectDB";
 import { NextResponse } from "next/server";
- // Ensure this path matches where you saved Chat.ts
+// Ensure this path matches where you saved Chat.ts
 
 export async function POST(req: Request) {
   try {
     await connectDB();
     // 1. We now expect a chatId from the frontend (it will be null for new chats)
     const { messages, chatId } = await req.json();
+    const pastMem = await Memory.find({ isActive: true });
+    const memoryContext = pastMem.length > 0 ? pastMem.map(m => `- [${m.category.toUpperCase()}]: ${m.fact}`).join("\n")
+      : "No memories stored yet.";
+
 
     const response = await fetch("https://dashscope-intl.aliyuncs.com/compatible-mode/v1/chat/completions", {
       method: "POST",
@@ -16,11 +21,16 @@ export async function POST(req: Request) {
         "Content-Type": "application/json",
       },
       body: JSON.stringify({
-        model: "qwen-max", 
+        model: "qwen-max",
         messages: [
           {
             role: "system",
-            content: "You are a helpful AI assistant called MIRA. Provide concise and accurate answers."
+            content: `You are a helpful AI assistant called MIRA. Provide concise and accurate answers.
+            
+            CRITICAL: You have access to the following permanent memories about the user. 
+            Use this context to personalize your responses seamlessly without explicitly mentioning the memory log:
+            
+            ${memoryContext}`
           },
           ...messages
         ],
@@ -49,16 +59,16 @@ export async function POST(req: Request) {
     } else {
       // If this is a brand new chat, create it and generate a quick title
       const newChat = await Chat.create({
-        title: latestUserMessage.content.substring(0, 35) + "...", 
+        title: latestUserMessage.content.substring(0, 35) + "...",
         messages: [latestUserMessage, newAssistantMessage],
       });
       currentChatId = newChat._id; // Grab the new ID
     }
 
     // 4. Return the AI response AND the chatId to the frontend
-    return NextResponse.json({ 
-      message: assistantMessage, 
-      chatId: currentChatId 
+    return NextResponse.json({
+      message: assistantMessage,
+      chatId: currentChatId
     });
 
   } catch (error) {

@@ -14,6 +14,7 @@ import {
   SidebarMenuItem,
 } from "@/components/ui/sidebar"
 import { useEffect, useState } from "react"
+import Link from "next/link"
 
 
 export function AppSidebar() {
@@ -46,10 +47,12 @@ export function AppSidebar() {
           <BrainCircuit className="h-5 w-5 text-primary animate-pulse" />
           <h1 className="text-xl font-bold">MIRA</h1>
         </div>
-        <Button className="w-full justify-start gap-2" variant="default">
-          <Plus className="h-4 w-4" />
-          New Chat
-        </Button>
+        <Link href="/">
+          <Button className="w-full justify-start gap-2" variant="default">
+            <Plus className="h-4 w-4" />
+            New Chat
+          </Button>
+        </Link>
       </SidebarHeader>
 
       {/* CONTENT: Scrollable chat history */}
@@ -61,10 +64,10 @@ export function AppSidebar() {
               {chats.map((chat) => (
                 <SidebarMenuItem key={chat._id}>
                   <SidebarMenuButton asChild>
-                    <a href={`/chat/${chat._id}`} className="gap-2">
+                    <Link href={`/chat/${chat._id}`} className="gap-2">
                       <MessageSquare className="h-4 w-4 text-muted-foreground" />
                       <span className="truncate">{chat.title}</span>
-                    </a>
+                    </Link>
                   </SidebarMenuButton>
                 </SidebarMenuItem>
               ))}

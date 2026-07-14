@@ -1,6 +1,6 @@
 "use client"
 
-import { useEffect, useState } from "react"
+import { useEffect, useRef, useState } from "react"
 import { Button } from "@/components/ui/button"
 import { Textarea } from "@/components/ui/textarea"
 
@@ -12,7 +12,6 @@ import { Marker, MarkerContent, MarkerIcon } from "@/components/ui/marker"
 import { IConflicts, IMemory, IMessage } from "@/types"
 import { HoverCard, HoverCardContent, HoverCardTrigger } from "../ui/hover-card"
 import MemConflictDialog from "@/components/memory/MemConflictDialog"
-import { signOut } from "@/auth"
 import { aiResponse } from "@/app/actions/chat"
 import { extractMemory } from "@/app/actions/memory"
 
@@ -33,6 +32,12 @@ export default function ChatWorkspace({ initialChatId = null, initialMessages = 
   }[]>([])
   const [conflicts, setConflicts] = useState<IConflicts[]>([])
   const [isAlertOpen, setIsAlertOpen] = useState(false)
+
+  const bottomRef = useRef<HTMLDivElement>(null)
+
+  useEffect(() => {
+    bottomRef.current?.scrollIntoView({ behavior: "smooth" })
+  }, [messages, loadingState])
 
 
 
@@ -58,6 +63,8 @@ export default function ChatWorkspace({ initialChatId = null, initialMessages = 
       const data = await aiResponse(updatedMessages, currentChatId)
 
       if (data.chatId && !currentChatId) {
+        console.log("Data.ChatID sent by mongo" + data.chatId)
+        console.log("Current Chat ID" + currentChatId)
         setCurrentChatId(data.chatId)
         window.history.replaceState(null, "", `/chat/${data.chatId}`)
         window.dispatchEvent(new Event("newChatCreated"))
@@ -99,12 +106,12 @@ export default function ChatWorkspace({ initialChatId = null, initialMessages = 
 
 
       <div className="flex-1 overflow-y-auto space-y-4 pr-2 mb-4
-  [&::-webkit-scrollbar]:w-1.5
-  [&::-webkit-scrollbar-track]:bg-transparent
-  [&::-webkit-scrollbar-thumb]:bg-muted-foreground/30
-  [&::-webkit-scrollbar-thumb]:rounded-full
-  hover:[&::-webkit-scrollbar-thumb]:bg-muted-foreground/50">
-        <div className="max-w-4xl mx-auto w-full px-4 space-y-4">
+          [&::-webkit-scrollbar]:w-1.5
+          [&::-webkit-scrollbar-track]:bg-transparent
+          [&::-webkit-scrollbar-thumb]:bg-muted-foreground/30
+          [&::-webkit-scrollbar-thumb]:rounded-full
+          hover:[&::-webkit-scrollbar-thumb]:bg-muted-foreground/50">
+        <div className="max-w-4xl mx-auto h-full w-full px-4 space-y-4">
           {messages.length == 0 &&
             <div className="flex flex-col items-center gap-2 mb-4 h-3/4 w-full justify-center">
               <div className="flex justify-center items-center gap-5">
@@ -179,6 +186,8 @@ export default function ChatWorkspace({ initialChatId = null, initialMessages = 
               </Marker>
             )
           }
+          <div ref={bottomRef} />
+
         </div>
 
       </div>

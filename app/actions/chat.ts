@@ -86,7 +86,7 @@ Use this context to personalize your responses seamlessly without explicitly men
                 title: latestUserMessage.content.substring(0, 35) + "...",
                 messages: [latestUserMessage, newAssistantMessage],
             });
-            currentChatId = newChat._id;
+            currentChatId = newChat._id.toString();
         }
 
         return { newAssistantMessage, chatId: currentChatId }
@@ -129,7 +129,7 @@ export async function deleteAllChats() {
         await connectDB()
         await Chat.deleteMany({ userId: session.user.id })
         return { success: true, message: 'All chats deleted successfully' };
-        
+
     } catch (error) {
         console.error("Failed to delete all chats:", error);
         throw new Error("Failed to delete all chats")

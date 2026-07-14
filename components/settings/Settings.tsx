@@ -28,7 +28,7 @@ import { deleteAllChats } from "@/app/actions/chat";
 import { deleteAllMemory } from "@/app/actions/memory";
 
 export default function SettingsPage({ session, dbBio }: { session: any, dbBio: string }) {
-    
+
     const [uName, setUName] = useState(session.user.name || "")
     const [bio, setBio] = useState(dbBio)
     const [isSaving, setIsSaving] = useState(false);
@@ -36,11 +36,11 @@ export default function SettingsPage({ session, dbBio }: { session: any, dbBio: 
     const handleSave = async () => {
         setIsSaving(true);
         try {
-            
+
             await updateProfile(uName, bio);
 
-            
-            
+
+
         } catch (error) {
             console.error("Failed to update profile", error);
         } finally {
@@ -56,6 +56,8 @@ export default function SettingsPage({ session, dbBio }: { session: any, dbBio: 
             console.error("Failed to clear history", error);
         } finally {
             setIsSaving(false);
+            window.dispatchEvent(new Event("newChatCreated"))
+
         }
     };
 
@@ -67,6 +69,8 @@ export default function SettingsPage({ session, dbBio }: { session: any, dbBio: 
             console.error("Failed to clear memory", error);
         } finally {
             setIsSaving(false);
+        window.dispatchEvent(new Event("newChatCreated"))
+
         }
     };
 
@@ -74,7 +78,7 @@ export default function SettingsPage({ session, dbBio }: { session: any, dbBio: 
         <div className="min-h-screen bg-background text-foreground p-8">
             <div className="max-w-4xl mx-auto space-y-8">
 
-                
+
                 <div>
                     <h1 className="text-3xl font-bold tracking-tight">Settings</h1>
                     <p className="text-muted-foreground mt-1">
@@ -82,7 +86,7 @@ export default function SettingsPage({ session, dbBio }: { session: any, dbBio: 
                     </p>
                 </div>
 
-                
+
                 <Tabs defaultValue="profile" className="w-full">
                     <TabsList className="grid w-full grid-cols-2  mb-8">
                         <TabsTrigger value="profile" className="flex items-center gap-2">
@@ -93,7 +97,7 @@ export default function SettingsPage({ session, dbBio }: { session: any, dbBio: 
                         </TabsTrigger>
                     </TabsList>
 
-                    
+
                     <TabsContent value="profile">
                         <Card>
                             <CardHeader>
@@ -116,7 +120,7 @@ export default function SettingsPage({ session, dbBio }: { session: any, dbBio: 
                                     <Textarea
                                         id="bio"
                                         placeholder="Tell MIRA a little about yourself..."
-                                        value={bio} onChange={(e) => { setBio(e.target.value) }} 
+                                        value={bio} onChange={(e) => { setBio(e.target.value) }}
                                         className="resize-none"
                                         rows={3}
                                     />
@@ -126,7 +130,7 @@ export default function SettingsPage({ session, dbBio }: { session: any, dbBio: 
                                 <Button onClick={handleSave} disabled={isSaving}>
                                     {isSaving ? "Saving..." : "Save Changes"}
                                 </Button>
-                                
+
                                 <Button variant="outline" onClick={() => { signOut() }}>
                                     Logout
                                 </Button>
@@ -134,7 +138,7 @@ export default function SettingsPage({ session, dbBio }: { session: any, dbBio: 
                         </Card>
                     </TabsContent>
 
-                    
+
                     <TabsContent value="data">
                         <Card className="border-destructive/20">
                             <CardHeader>

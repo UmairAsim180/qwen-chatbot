@@ -36,8 +36,8 @@ const MemConflictDialog = ({ conflicts, isAlertOpen, setAlertOpen }: { conflicts
                         {/* show 1 of 1 */}
                         <div className='flex flex-col gap-2'>
                             <p>{`${currConflict + 1} of ${conflicts.length}`}</p>
-                            <p className='text-sm text-foreground/80 decoration-muted-foreground/40'><span className='font-semiboldmt-0.5 shrink-0 text-xs font-medium uppercase tracking-wide text-muted-foreground/60'>Old Memory: </span>{conflict.oldFact}</p>
-                            <p className='text-sm text-foreground/80 decoration-muted-foreground/40'><span className='font-semiboldmt-0.5 shrink-0 text-xs font-medium uppercase tracking-wide text-muted-foreground/60'>New Memory: </span>{conflict.newFact}</p>
+                            <p className='text-sm text-foreground/80 decoration-muted-foreground/40'><span className='font-semibold *:mt-0.5 shrink-0 text-xs uppercase tracking-wide text-muted-foreground/60'>Old Memory: </span>{conflict.oldFact}</p>
+                            <p className='text-sm text-foreground/80 decoration-muted-foreground/40'><span className='font-semibold *:mt-0.5 shrink-0 text-xs uppercase tracking-wide text-muted-foreground/60'>New Memory: </span>{conflict.newFact}</p>
                             <p className="mt-3">Which one should I remember?</p>
                         </div>
                     </AlertDialogDescription>

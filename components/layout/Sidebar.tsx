@@ -16,7 +16,6 @@ import {
 import { useEffect, useState } from "react"
 import Link from "next/link"
 import { getChats } from "@/app/actions/chat"
-import { IChat } from "@/types"
 
 interface SideChats {
   _id: string;
@@ -28,7 +27,7 @@ export function AppSidebar() {
 
   useEffect(() => {
     const fetchChats = async () => {
-      const data : SideChats[] = await getChats()
+      const data: SideChats[] = await getChats()
       setChats(data)
     }
     fetchChats()
@@ -37,13 +36,13 @@ export function AppSidebar() {
       window.removeEventListener("newChatCreated", fetchChats)
     }
 
-  }, []) // Empty array means this runs exactly once when the sidebar loads
+  }, [])
 
   return (
     <Sidebar>
-      {/* HEADER: Actionable buttons like 'New Chat' */}
+
       <SidebarHeader className="p-4">
-        {/* name is MIRA  */}
+
         <div className="flex items-center gap-2 mb-4">
           <BrainCircuit className="h-5 w-5 text-primary animate-pulse" />
           <h1 className="text-xl font-bold">MIRA</h1>
@@ -56,7 +55,7 @@ export function AppSidebar() {
         </Link>
       </SidebarHeader>
 
-      {/* CONTENT: Scrollable chat history */}
+
       <SidebarContent>
         <SidebarGroup>
           <SidebarGroupLabel>Recent Chats</SidebarGroupLabel>
@@ -77,7 +76,7 @@ export function AppSidebar() {
         </SidebarGroup>
       </SidebarContent>
 
-      {/* FOOTER: Global app navigation (Memory Dashboard, Settings) */}
+
       <SidebarFooter className="p-4 border-t">
         <SidebarMenu>
           <SidebarMenuItem>

@@ -12,13 +12,13 @@ export async function extractMemory(userMsg: string, chatId: string, msgId: stri
             throw new Error("Unauthorized User")
 
         await connectDB();
-        // const { messageContext, chatId, messageId } = await req.json();
 
-        // 1. Fetch all CURRENTLY ACTIVE memories to show to Qwen
-        // We use .select() to only grab what Qwen needs, saving tokens and time.
+
+
+
         const pastMem = await Memory.find({ isActive: true, userId: session.user.id }).select('_id category fact').lean();
 
-        // 2. The highly specific extraction & conflict detection prompt
+
         const systemPrompt = `
       You are MIRA's internal Memory Extraction Engine. 
       Analyze the user's latest message against their existing memory database.
@@ -56,7 +56,7 @@ export async function extractMemory(userMsg: string, chatId: string, msgId: stri
         const data = await response.json();
         let parsedResult = { newMemories: [], conflicts: [] };
 
-        // Parse the JSON object Qwen returns
+
         try {
             const content = data.choices[0].message.content;
             const cleanJson = content.replace(/```json/g, '').replace(/```/g, '').trim();
@@ -72,12 +72,12 @@ export async function extractMemory(userMsg: string, chatId: string, msgId: stri
 
         }
 
-        // 3. Save the NEW extracted facts to MongoDB immediately
+
         let savedCount = 0;
         if (parsedResult.newMemories && parsedResult.newMemories.length > 0) {
             for (const mem of parsedResult.newMemories as IMemory[]) {
                 const createdMemory = await Memory.create({
-                    userId: session.user.id, // Assuming session.user.id is the user's ObjectId
+                    userId: session.user.id,
                     category: mem.category,
                     fact: mem.fact,
                     sourceChatId: chatId,
@@ -88,9 +88,9 @@ export async function extractMemory(userMsg: string, chatId: string, msgId: stri
             }
         }
 
-        // 4. Return BOTH the saved count and the conflicts to the frontend
-        // We DO NOT delete the old memory here. We let the frontend ask the user first!
-        // Ensure newMemories is an array and each item is treated as an object for spreading
+
+
+
         const newMemories = (parsedResult.newMemories || []).map((mem: any) => ({ ...(mem || {}), chatId, isActive: true }));
 
         return {
@@ -108,15 +108,15 @@ export async function extractMemory(userMsg: string, chatId: string, msgId: stri
 
 export async function getMemories() {
     try {
-        // 1. Check who is making the request
+
         const session = await auth();
 
-        // 2. If they have no session, kick them out immediately
+
         if (!session || !session.user) {
             throw new Error("Unauthorized User")
         }
         await connectDB();
-        // find every memory for the logged-in user
+
         const memories = await Memory.find({ userId: session.user.id }).lean();
         if (!memories) {
             return []
@@ -134,17 +134,17 @@ export async function memoryAction(
     fact?: string
 ) {
     try {
-        // 1. Check who is making the request
+
         const session = await auth();
 
-        // 2. If they have no session, kick them out immediately
+
         if (!session || !session.user) {
             throw new Error("Unauthorized User")
         }
         await connectDB()
         switch (action) {
             case 'delete': {
-                const deleted = await Memory.findByIdAndDelete(id);
+                const deleted = await Memory.findOneAndDelete({ _id: id, userId: session.user.id });
                 if (!deleted) {
                     throw new Error('Memory not found');
 
@@ -152,11 +152,11 @@ export async function memoryAction(
                 return { success: true, message: 'Memory deleted successfully' };
             }
             case 'toggle': {
-                // toggle active status of the memory
+
                 if (typeof activeStatus !== 'boolean') {
                     throw new Error('Invalid activeStatus')
                 }
-                const updated = await Memory.findByIdAndUpdate(id, { isActive: !activeStatus }, { new: true });
+                const updated = await Memory.findOneAndUpdate({ _id: id, userId: session.user.id }, { isActive: !activeStatus }, { new: true });
                 if (!updated) {
                     throw new Error('Memory not found')
                 }
@@ -181,8 +181,23 @@ export async function memoryAction(
             }
         }
 
-        // return NextResponse.json({ message: 'Success' }, { status: 200 });
+
     } catch (error: any) {
         throw new Error(`Failed to perform memory action: ${error.message}`);
+    }
+}
+
+export async function deleteAllMemory() {
+    try {
+        const session = await auth();
+
+        if (!session || !session.user) {
+            throw new Error("Unauthorized User")
+        }
+        await connectDB()
+        Memory.deleteMany({ userId: session.user.id })
+    } catch (error) {
+        console.error("Failed to delete all memories:", error);
+        throw new Error("Failed to delete all memories")
     }
 }

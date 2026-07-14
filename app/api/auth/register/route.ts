@@ -1,11 +1,11 @@
 import { NextResponse } from "next/server";
 import bcrypt from "bcryptjs";
-import  connectDB  from "@/lib/connectDB"; // Adjust path if needed
-import User from "@/lib/model/User";              // Adjust path if needed
+import  connectDB  from "@/lib/connectDB";
+import User from "@/lib/model/User";             
 
 export async function POST(req: Request) {
   try {
-    // 1. Grab the data sent from your Shadcn register form
+   
     const body = await req.json();
     const { name, email, password } = body;
 
@@ -16,33 +16,33 @@ export async function POST(req: Request) {
       );
     }
 
-    // 2. Connect to MongoDB
+   
     await connectDB();
 
-    // 3. Check if a user with this email already exists
+   
     const existingUser = await User.findOne({ email });
     if (existingUser) {
       return NextResponse.json(
         { message: "User with this email already exists" },
-        { status: 409 } // 409 means "Conflict"
+        { status: 409 }
       );
     }
 
-    // 4. Hash the password
-    // The "10" is the salt rounds (how many times it scrambles it)
+   
+   
     const hashedPassword = await bcrypt.hash(password, 10);
 
-    // 5. Save the new user to the database
+   
     await User.create({
       name,
       email,
       password: hashedPassword,
     });
 
-    // 6. Tell the frontend it worked!
+   
     return NextResponse.json(
       { message: "User registered successfully" },
-      { status: 201 } // 201 means "Created"
+      { status: 201 }
     );
     
   } catch (error) {

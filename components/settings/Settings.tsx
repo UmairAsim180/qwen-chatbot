@@ -3,12 +3,11 @@
 import React, { useState } from "react";
 import { User, Palette, Sparkles, HardDrive, Save, AlertCircle } from "lucide-react";
 
-// shadcn/ui imports
+
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Textarea } from "@/components/ui/textarea";
-import { Slider } from "@/components/ui/slider";
 import {
     Card,
     CardContent,
@@ -23,19 +22,13 @@ import {
     TabsList,
     TabsTrigger,
 } from "@/components/ui/tabs";
-import {
-    Select,
-    SelectContent,
-    SelectItem,
-    SelectTrigger,
-    SelectValue,
-} from "@/components/ui/select";
 import { signOut } from "next-auth/react";
-import { auth } from "@/auth";
 import { updateProfile } from "@/app/actions/profile";
+import { deleteAllChats } from "@/app/actions/chat";
+import { deleteAllMemory } from "@/app/actions/memory";
 
 export default function SettingsPage({ session, dbBio }: { session: any, dbBio: string }) {
-    // Sample state for the settings
+    
     const [uName, setUName] = useState(session.user.name || "")
     const [bio, setBio] = useState(dbBio)
     const [isSaving, setIsSaving] = useState(false);
@@ -43,13 +36,35 @@ export default function SettingsPage({ session, dbBio }: { session: any, dbBio: 
     const handleSave = async () => {
         setIsSaving(true);
         try {
-            // Execute the Server Action
+            
             await updateProfile(uName, bio);
 
-            // Refresh the page to sync everything
-            // router.refresh();
+            
+            
         } catch (error) {
             console.error("Failed to update profile", error);
+        } finally {
+            setIsSaving(false);
+        }
+    };
+
+    const handleClearHistory = async () => {
+        setIsSaving(true); // Reusing isSaving for general async operations
+        try {
+            await deleteAllChats()
+        } catch (error) {
+            console.error("Failed to clear history", error);
+        } finally {
+            setIsSaving(false);
+        }
+    };
+
+    const handleClearMemory = async () => {
+        setIsSaving(true); // Reusing isSaving for general async operations
+        try {
+            await deleteAllMemory()
+        } catch (error) {
+            console.error("Failed to clear memory", error);
         } finally {
             setIsSaving(false);
         }
@@ -59,7 +74,7 @@ export default function SettingsPage({ session, dbBio }: { session: any, dbBio: 
         <div className="min-h-screen bg-background text-foreground p-8">
             <div className="max-w-4xl mx-auto space-y-8">
 
-                {/* Header Section */}
+                
                 <div>
                     <h1 className="text-3xl font-bold tracking-tight">Settings</h1>
                     <p className="text-muted-foreground mt-1">
@@ -67,7 +82,7 @@ export default function SettingsPage({ session, dbBio }: { session: any, dbBio: 
                     </p>
                 </div>
 
-                {/* Tabs Layout */}
+                
                 <Tabs defaultValue="profile" className="w-full">
                     <TabsList className="grid w-full grid-cols-2  mb-8">
                         <TabsTrigger value="profile" className="flex items-center gap-2">
@@ -78,7 +93,7 @@ export default function SettingsPage({ session, dbBio }: { session: any, dbBio: 
                         </TabsTrigger>
                     </TabsList>
 
-                    {/* 1. Profile Tab */}
+                    
                     <TabsContent value="profile">
                         <Card>
                             <CardHeader>
@@ -107,11 +122,11 @@ export default function SettingsPage({ session, dbBio }: { session: any, dbBio: 
                                     />
                                 </div>
                             </CardContent>
-                            <CardFooter>
+                            <CardFooter className="flex gap-2">
                                 <Button onClick={handleSave} disabled={isSaving}>
                                     {isSaving ? "Saving..." : "Save Changes"}
                                 </Button>
-                                {/* add logout button  */}
+                                
                                 <Button variant="outline" onClick={() => { signOut() }}>
                                     Logout
                                 </Button>
@@ -119,7 +134,7 @@ export default function SettingsPage({ session, dbBio }: { session: any, dbBio: 
                         </Card>
                     </TabsContent>
 
-                    {/* 4. Data Tab */}
+                    
                     <TabsContent value="data">
                         <Card className="border-destructive/20">
                             <CardHeader>
@@ -139,7 +154,7 @@ export default function SettingsPage({ session, dbBio }: { session: any, dbBio: 
                                             Permanently delete all conversation history from the database.
                                         </p>
                                     </div>
-                                    <Button variant="destructive" size="sm">Clear History</Button>
+                                    <Button variant="destructive" size="sm" onClick={handleClearHistory}>Clear History</Button>
                                 </div>
 
                                 <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 p-4 border rounded-lg border-border">
@@ -149,7 +164,7 @@ export default function SettingsPage({ session, dbBio }: { session: any, dbBio: 
                                             Delete all stored facts and preferences from the Memory Dashboard.
                                         </p>
                                     </div>
-                                    <Button variant="destructive" size="sm">Wipe Memory</Button>
+                                    <Button variant="destructive" size="sm" onClick={handleClearMemory}>Wipe Memory</Button>
                                 </div>
                             </CardContent>
                         </Card>

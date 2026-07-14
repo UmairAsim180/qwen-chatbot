@@ -8,8 +8,6 @@ import { IMemory, IMessage } from "@/types";
 
 export async function aiResponse(messages: IMessage[], chatId: string) {
     try {
-        console.log(messages)
-        console.log(chatId)
         const session = await auth();
         if (!session || !session.user) {
             throw new Error("Unauthorized User")
@@ -25,7 +23,7 @@ export async function aiResponse(messages: IMessage[], chatId: string) {
             ? pastMem.map(m => `- [${m.category.toUpperCase()}]: ${m.fact}`).join("\n")
             : "No memories stored yet.";
         const userProfile = `Name: ${user?.name || "Unknown"}\nBio: ${user?.bio || "Not provided"}`;
-        // ✅ THE FIX: Strip out _id and database fields before sending to Qwen
+
         const safeMessagesForAPI = messages.map((msg) => ({
             role: msg.role,
             content: msg.content,
@@ -54,13 +52,13 @@ ${memoryContext}
 
 Use this context to personalize your responses seamlessly without explicitly mentioning that you were given this information.`
                     },
-                    ...safeMessagesForAPI // ✅ Use the cleaned array here!
+                    ...safeMessagesForAPI
                 ],
             }),
         });
 
         if (!response.ok) {
-            // This will log the actual API rejection reason to your server console
+
             const errorText = await response.text();
             console.error("Qwen API Error Details:", errorText);
             throw new Error(`Qwen API error: ${response.status} - ${errorText}`);
@@ -69,30 +67,29 @@ Use this context to personalize your responses seamlessly without explicitly men
         const data = await response.json();
         const assistantMessage = data.choices[0].message.content;
 
-        // 2. Extract the newest message pair to save to DB
+
         const { _id, ...latestUserMessage } = messages[messages.length - 1];
         const newAssistantMessage: IMessage = { role: "assistant", content: assistantMessage };
 
         let currentChatId = chatId;
 
-        // 3. Handle Saving Logic
+
         if (currentChatId) {
-            // If we are in an existing chat, push the new message pair to the array
-            await Chat.findByIdAndUpdate(currentChatId, {
+
+            await Chat.findOneAndUpdate({ _id: currentChatId, userId: session.user.id }, {
                 $push: { messages: { $each: [latestUserMessage, newAssistantMessage] } }
             });
         } else {
-            // If this is a brand new chat, create it and generate a quick title
+
             const newChat = await Chat.create({
                 userId: session.user.id,
                 title: latestUserMessage.content.substring(0, 35) + "...",
                 messages: [latestUserMessage, newAssistantMessage],
             });
-            currentChatId = newChat._id; // Grab the new ID
+            currentChatId = newChat._id;
         }
 
-        // 4. Return the AI response AND the chatId to the frontend
-        return { newAssistantMessage, chatId }
+        return { newAssistantMessage, chatId: currentChatId }
 
     } catch (error) {
         console.error("Error calling Qwen:", error);
@@ -104,20 +101,36 @@ export async function getChats() {
     try {
         const session = await auth();
 
-        // 2. If they have no session, kick them out immediately
+
         if (!session || !session.user) {
             throw new Error("Unauthorized User")
         }
         await connectDB();
 
-        // Fetch all chats, sort by newest first, and only grab the ID and Title
+
         const chats = await Chat.find({ userId: session.user.id }).sort({ updatedAt: -1 }).select("_id title").lean();
 
-        // id to string 
-        return chats.map(chat => ({ _id: chat._id.toString(), title: chat.title }))
+        const cleanChats = chats.map(chat => ({ _id: chat._id.toString(), title: chat.title }))
+        return cleanChats
 
     } catch (error) {
         console.error("Failed to fetch chats:", error);
         throw new Error("Failed to fetch chats")
     }
+}
+
+export async function deleteAllChats() {
+    try {
+        const session = await auth();
+
+        if (!session || !session.user) {
+            throw new Error("Unauthorized User")
+        }
+        await connectDB()
+        Chat.deleteMany({ userId: session.user.id })
+    } catch (error) {
+        console.error("Failed to delete all chats:", error);
+        throw new Error("Failed to delete all chats")
+    }
+
 }

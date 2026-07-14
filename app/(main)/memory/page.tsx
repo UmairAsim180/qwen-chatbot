@@ -3,7 +3,7 @@
 import React, { useEffect, useState } from "react";
 import { Search, BrainCircuit, Trash2, Calendar, Loader2 } from "lucide-react";
 
-// shadcn/ui imports
+
 import { Input } from "@/components/ui/input";
 import { Button } from "@/components/ui/button";
 import { Switch } from "@/components/ui/switch";
@@ -19,7 +19,7 @@ import { getMemories, memoryAction } from "@/app/actions/memory";
 
 export default function MemoryDashboard() {
     const [memories, setMemories] = useState<IMemory[]>([]);
-    const [isLoading, setIsLoading] = useState(true); // Added loading state
+    const [isLoading, setIsLoading] = useState(true); 
     const [searchQuery, setSearchQuery] = useState("");
     const [filter, setFilter] = useState<"all" | "active" | "inactive">("all");
 
@@ -31,7 +31,7 @@ export default function MemoryDashboard() {
             } catch (error) {
                 console.error("Failed to load memories", error);
             } finally {
-                setIsLoading(false); // Turn off loading when done
+                setIsLoading(false); 
             }
         };
         
@@ -39,18 +39,18 @@ export default function MemoryDashboard() {
     }, []);
 
     const toggleMemory = async (mem: IMemory) => {
-        // 1. Optimistic Update: Change the UI instantly
+        
         setMemories(currentMemories => 
             currentMemories.map(m => 
                 m._id === mem._id ? ({ ...m, isActive: !m.isActive } as IMemory) : m
             )
         );
 
-        // 2. Background API Call
+        
         try {
             const data = await memoryAction(mem._id, "toggle", mem.isActive)
             
-            // 3. Revert if the server failed
+            
             if (!data.success) {
                 console.error("Server failed to toggle");
                 setMemories(currentMemories => 
@@ -61,7 +61,7 @@ export default function MemoryDashboard() {
             }
         } catch (error) {
             console.error("Network error toggling memory", error);
-            // Revert state on network error
+            
             setMemories(currentMemories => 
                 currentMemories.map(m => 
                     m._id === mem._id ? ({ ...m, isActive: mem.isActive } as IMemory) : m
@@ -71,20 +71,20 @@ export default function MemoryDashboard() {
     };
 
     const deleteMemory = async (mem: IMemory) => {
-        // 1. Optimistic Update: Remove it from the UI instantly
+        
         setMemories(currentMemories => 
             currentMemories.filter(m => m._id !== mem._id)
         );
 
-        // 2. Background API Call
+        
         try {
             const data = await memoryAction(mem._id, 'delete');
             
-            // 3. Revert if the server failed
+            
             if (!data.success) {
                 console.error("Server failed to delete");
-                // The safest way to revert a deletion is to re-fetch the list
-                // because we just threw away the object data
+                
+                
                 const res = await fetch("/api/memory/getMemories");
                 setMemories(await res.json());
             }
@@ -109,7 +109,7 @@ export default function MemoryDashboard() {
         <div className="min-h-screen bg-background text-foreground p-8">
             <div className="max-w-5xl mx-auto space-y-8">
 
-                {/* Header Section */}
+                
                 <div className="flex flex-col md:flex-row md:items-center justify-between gap-4">
                     <div>
                         <h1 className="text-3xl font-bold tracking-tight flex items-center gap-3">
@@ -136,7 +136,7 @@ export default function MemoryDashboard() {
                     </div>
                 </div>
 
-                {/* Search Bar */}
+                
                 <div className="relative">
                     <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground" />
                     <Input
@@ -148,7 +148,7 @@ export default function MemoryDashboard() {
                     />
                 </div>
 
-                {/* Memory Grid */}
+                
                 {isLoading ? (
                     <div className="flex justify-center items-center py-20 text-muted-foreground">
                         <Loader2 className="h-8 w-8 animate-spin" />

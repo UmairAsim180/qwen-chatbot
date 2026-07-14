@@ -1,5 +1,5 @@
 import mongoose, { Schema, Document } from "mongoose";
-import { IChat, IMessage } from "@/types/index";
+import { IChat, IChatDocument, IMessage } from "@/types/index";
 
 const MessageSchema = new Schema<IMessage>({
   role: {
@@ -17,7 +17,7 @@ const MessageSchema = new Schema<IMessage>({
   }
 });
 
-const ChatSchema = new Schema<IChat>(
+const ChatSchema = new Schema<IChatDocument>(
   {
     userId: {
       type: mongoose.Schema.Types.ObjectId,
@@ -38,4 +38,4 @@ const ChatSchema = new Schema<IChat>(
 );
 
 // Prevent Next.js from recreating the model on hot-reload during development
-export const Chat = mongoose.models.Chat || mongoose.model<IChat>("Chat", ChatSchema);
+export const Chat = mongoose.models.Chat || mongoose.model<IChatDocument>("Chat", ChatSchema);

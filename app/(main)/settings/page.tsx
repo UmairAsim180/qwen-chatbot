@@ -8,7 +8,7 @@ const page = async () => {
   const session = await auth(); 
   if (!session?.user?.id) return null;
 
-  // Fetch fresh user data from DB to get the bio
+  
   await connectDB();
   const dbUser = await User.findById(session.user.id).lean();
 

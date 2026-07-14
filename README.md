@@ -1,36 +1,111 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# 🧠 Mira — AI Chat Assistant with Long-Term Memory
 
-## Getting Started
+Mira is an AI chat assistant that remembers things about you. Unlike a typical chatbot, Mira automatically extracts durable facts, preferences, and rules from your conversations, stores them, and quietly uses them to personalize every future response — no need to repeat yourself.
 
-First, run the development server:
+Built with **Next.js**, **MongoDB**, and **NextAuth**, powered by **Qwen (qwen-max)** for chat and memory extraction.
+
+---
+
+## ✨ Features
+
+- **💬 Persistent chat** — conversations are saved and organized in a sidebar, just like ChatGPT.
+- **🧠 Automatic memory extraction** — after every message, an LLM pass scans for new, permanent facts about the user (preferences, technical details, personal info, project rules) and saves them.
+- **⚡ Conflict detection** — if a new fact contradicts something already stored (e.g. "I use vanilla CSS" → "I use Tailwind now"), Mira surfaces a dialog letting you choose to update, keep the old memory, or keep both.
+- **👤 User profiles** — name and bio are fed into every conversation's system prompt so responses stay personalized.
+- **🔐 Authentication** — email/password auth via NextAuth, with hashed passwords (bcrypt).
+- **⚙️ Settings dashboard** — manage profile info and (soon) clear chat history or wipe memory.
+
+---
+
+## 🛠 Tech Stack
+
+| Layer          | Technology                          |
+|----------------|--------------------------------------|
+| Framework      | Next.js (App Router)                 |
+| Language       | TypeScript                           |
+| Database       | MongoDB + Mongoose                   |
+| Auth           | NextAuth.js                          |
+| AI Model       | Qwen (`qwen-max`) via DashScope API   |
+| UI             | Tailwind CSS + shadcn/ui components   |
+
+---
+
+## 📁 Project Structure
+
+```
+app/
+  (auth)/          → login & register pages
+  (main)/          → chat, settings, memory dashboard
+  actions/         → server actions (chat, memory, profile)
+  api/auth/        → NextAuth route handlers
+components/
+  chat/            → chat workspace UI
+  memory/          → memory conflict resolution dialog
+  layout/          → sidebar
+  settings/        → settings page
+  ui/              → shared UI primitives (shadcn-style)
+lib/
+  model/           → Mongoose schemas (User, Chat, Memory)
+  connectDB.ts     → cached MongoDB connection helper
+types/             → shared TypeScript interfaces
+```
+
+---
+
+## 🚀 Getting Started
+
+### Prerequisites
+- Node.js 18+
+- A MongoDB connection string
+- A Qwen / DashScope API key
+
+### Installation
+
+```bash
+git clone https://github.com/UmairAsim180/qwen-chatbot
+cd mira
+npm install
+```
+
+### Environment Variables
+
+Create a `.env.local` file in the project root:
+
+```env
+MONGODB_URI=your_mongodb_connection_string
+QWEN_API_KEY=your_dashscope_api_key
+AUTH_SECRET=your_nextauth_secret
+```
+
+### Run locally
 
 ```bash
 npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
 ```
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+Visit `http://localhost:3000`.
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+---
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+## 🧩 How the Memory System Works
 
-## Learn More
+1. You send a message and get a response from Mira.
+2. In the background, a second LLM call (`extractMemory`) compares your message against your existing stored memories.
+3. New durable facts are saved to MongoDB with a category (`preference`, `technical`, `personal`, `project_rule`).
+4. If a new fact conflicts with an old one, you're prompted to resolve it.
+5. On your next message, all active memories + your profile bio are injected into the system prompt — so Mira "remembers" without you repeating context.
 
-To learn more about Next.js, take a look at the following resources:
+---
 
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
+## 📌 Roadmap
 
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
+- [ ] Clear chat history / wipe memory actions (UI exists, logic pending)
+- [ ] "Keep both" conflict resolution logic
+- [ ] Streaming responses
+- [ ] Memory search & manual editing
 
-## Deploy on Vercel
+---
 
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
+## 📄 License
 
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+MIT

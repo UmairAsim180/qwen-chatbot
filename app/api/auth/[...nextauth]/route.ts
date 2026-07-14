@@ -1,3 +1,3 @@
-import { handlers } from "@/auth"; // Adjust path to point to your auth.ts file
+import { handlers } from "@/auth"; 
 
 export const { GET, POST } = handlers;

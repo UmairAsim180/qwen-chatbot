@@ -3,7 +3,7 @@
 import { useEffect, useState } from "react"
 import { Button } from "@/components/ui/button"
 import { Textarea } from "@/components/ui/textarea"
-// import { Badge } from "@/components/ui/badge"
+
 import { SendHorizonal, BrainCircuit, Sparkles, Brain } from "lucide-react"
 import { Message, MessageContent, MessageHeader } from "@/components/ui/message"
 import { Bubble, BubbleContent } from "@/components/ui/bubble"
@@ -24,37 +24,37 @@ interface ChatWorkspaceProps {
 
 export default function ChatWorkspace({ initialChatId = null, initialMessages = [] }: ChatWorkspaceProps) {
   const [input, setInput] = useState<string>("")
-  const [messages, setMessages] = useState<IMessage[]>(initialMessages) // Load the history!
+  const [messages, setMessages] = useState<IMessage[]>(initialMessages)
 
-  const [currentChatId, setCurrentChatId] = useState<string>(initialChatId || "") // Load the ID!
+  const [currentChatId, setCurrentChatId] = useState<string>(initialChatId || "")
   const [loadingState, setLoadingState] = useState<boolean>(false)
   const [memoryFacts, setMemoryFacts] = useState<{
     saved: number, messageId: string, newMemories: IMemory[], conflicts: IConflicts[],
   }[]>([])
   const [conflicts, setConflicts] = useState<IConflicts[]>([])
   const [isAlertOpen, setIsAlertOpen] = useState(false)
-  // useEffect(() => {
-  //   console.log(messages)
-  //   console.log(currentChatId)
-  //   console.log(input)
 
 
-  // }, [messages, currentChatId])
+
+
+
+
+
 
   const handleSendMessage = async () => {
     if (!input.trim()) return
 
-    // 1. Create the new message and the updated array locally
+
     const userMsg: IMessage = { _id: Date.now().toString(), role: "user", content: input }
     const updatedMessages = [...messages, userMsg]
 
-    // 2. Update React State
+
     setMessages(updatedMessages)
     setInput("")
     setLoadingState(true)
 
     try {
-      // 3. Pass the locally updated array to the server action
+
       const data = await aiResponse(updatedMessages, currentChatId)
 
       if (data.chatId && !currentChatId) {
@@ -69,11 +69,12 @@ export default function ChatWorkspace({ initialChatId = null, initialMessages = 
           ...data.newAssistantMessage
         }
         setMessages((prev) => [...prev, assistantMsg])
+        setLoadingState(false)
 
-        // 4. Memory Extraction (using the user's input string, which is fine)
+
         const memoryData = await extractMemory(input, currentChatId || data.chatId, userMsg._id || "")
 
-        // ✅ THE FIX
+
         if (memoryData.saved > 0) {
           setMemoryFacts((prevFact) => [...prevFact, memoryData]);
         }
@@ -85,7 +86,7 @@ export default function ChatWorkspace({ initialChatId = null, initialMessages = 
       }
     } catch (error) {
       console.error("Chat error:", error)
-      // Optional: Add toast notification here to inform the user the message failed
+
     } finally {
       setLoadingState(false)
     }
@@ -93,90 +94,97 @@ export default function ChatWorkspace({ initialChatId = null, initialMessages = 
 
 
   return (
-    <div className="flex flex-col h-[calc(100vh-4rem)] max-w-4xl mx-auto w-full px-4">
+    <div className="flex flex-col h-[calc(100vh-4rem)]  w-full">
 
 
-      {/* 2. CHAT HISTORY DISPLAY CONTAINER */}
-      <div className="flex-1 overflow-y-auto space-y-4 pr-2 mb-4 scrollbar-thin">
-        {messages.length == 0 &&
-          <div className="flex flex-col items-center gap-2 mb-4 h-3/4 w-full justify-center">
-            <div className="flex justify-center items-center gap-5">
-              <BrainCircuit className="size-12 text-primary animate-pulse" />
-              <h1 className="text-5xl font-bold">Welcome to Mira</h1>
-              {/* <button onClick={() => { signOut() }}>sign out</button> */}
+
+      <div className="flex-1 overflow-y-auto space-y-4 pr-2 mb-4
+  [&::-webkit-scrollbar]:w-1.5
+  [&::-webkit-scrollbar-track]:bg-transparent
+  [&::-webkit-scrollbar-thumb]:bg-muted-foreground/30
+  [&::-webkit-scrollbar-thumb]:rounded-full
+  hover:[&::-webkit-scrollbar-thumb]:bg-muted-foreground/50">
+        <div className="max-w-4xl mx-auto w-full px-4 space-y-4">
+          {messages.length == 0 &&
+            <div className="flex flex-col items-center gap-2 mb-4 h-3/4 w-full justify-center">
+              <div className="flex justify-center items-center gap-5">
+                <BrainCircuit className="size-12 text-primary animate-pulse" />
+                <h1 className="text-5xl font-bold">Welcome to Mira</h1>
+
+              </div>
+              <p className="text-sm text-muted-foreground">Your AI assistant with memory capabilities.</p>
             </div>
-            <p className="text-sm text-muted-foreground">Your AI assistant with memory capabilities.</p>
-          </div>
-        }
-        {
-          messages.map((message: IMessage) => (
-            // <div key={message.id} className={`flex ${message.role === "user" ? "justify-end" : "justify-start"}`}>
-            //   <div className={`max-w-[70%] p-3 rounded-lg ${message.role === "user" ? "bg-primary text-primary-foreground" : "bg-secondary text-secondary-foreground"}`}>
-            //     <p>{message.content}</p>
+          }
+          {
+            messages.map((message: IMessage) => (
 
-            //   </div>
-            // </div>
-            <Message className="flex flex-col" align={message.role == "user" ? "end" : "start"} key={message._id}>
-              <MessageContent>
-                <MessageHeader>
-                  {memoryFacts.find((fact) => fact.messageId === message._id) && (
-                    <HoverCard>
-                      <HoverCardTrigger className="flex items-center gap-1">
-                        <Sparkles className="size-3 text-amber-500" />
-                        <span className="text-xs text-muted-foreground shimmer">Memory Added</span>
-                      </HoverCardTrigger>
 
-                      <HoverCardContent className="w-80 bg-zinc-950 border border-zinc-800 p-4 rounded-xl shadow-xl">
-                        <h4 className="text-sm font-semibold text-zinc-200">New Memory Added!</h4>
 
-                        {memoryFacts
-                          .filter((fact) => fact.messageId === message._id)
-                          .map((fact, index) => {
-                            const memories = Array.isArray(fact.newMemories)
-                              ? fact.newMemories
-                              : fact.newMemories
-                                ? [fact.newMemories]
-                                : []
 
-                            return (
-                              <div key={index}>
-                                {memories.map((mem, idx) => (
-                                  <p key={idx} className="text-sm text-zinc-400 mt-2">
-                                    - {mem.fact}
-                                  </p>
-                                ))}
-                              </div>
-                            )
-                          })}
-                      </HoverCardContent>
-                    </HoverCard>
-                  )}
-                </MessageHeader>
-                <Bubble variant={message.role == "user" ? "default" : "secondary"} className="max-w-[70%]">
-                  <BubbleContent>
-                    {message.content}
-                  </BubbleContent>
-                </Bubble>
-              </MessageContent>
-            </Message>
-          ))
 
-        }
-        {
-          loadingState && (
-            <Marker role="status">
-              <MarkerIcon>
-                <Spinner />
-              </MarkerIcon>
-              <MarkerContent className="shimmer">Thinking...</MarkerContent>
-            </Marker>
-          )
-        }
+
+              <Message className="flex flex-col" align={message.role == "user" ? "end" : "start"} key={message._id}>
+                <MessageContent>
+                  <MessageHeader>
+                    {memoryFacts.find((fact) => fact.messageId === message._id) && (
+                      <HoverCard>
+                        <HoverCardTrigger className="flex items-center gap-1">
+                          <Sparkles className="size-3 text-amber-500" />
+                          <span className="text-xs text-muted-foreground shimmer">Memory Added</span>
+                        </HoverCardTrigger>
+
+                        <HoverCardContent className="w-80 bg-zinc-950 border border-zinc-800 p-4 rounded-xl shadow-xl">
+                          <h4 className="text-sm font-semibold text-zinc-200">New Memory Added!</h4>
+
+                          {memoryFacts
+                            .filter((fact) => fact.messageId === message._id)
+                            .map((fact, index) => {
+                              const memories = Array.isArray(fact.newMemories)
+                                ? fact.newMemories
+                                : fact.newMemories
+                                  ? [fact.newMemories]
+                                  : []
+
+                              return (
+                                <div key={index}>
+                                  {memories.map((mem, idx) => (
+                                    <p key={idx} className="text-sm text-zinc-400 mt-2">
+                                      - {mem.fact}
+                                    </p>
+                                  ))}
+                                </div>
+                              )
+                            })}
+                        </HoverCardContent>
+                      </HoverCard>
+                    )}
+                  </MessageHeader>
+                  <Bubble variant={message.role == "user" ? "default" : "secondary"} className="max-w-[70%]">
+                    <BubbleContent>
+                      {message.content}
+                    </BubbleContent>
+                  </Bubble>
+                </MessageContent>
+              </Message>
+            ))
+
+          }
+          {
+            loadingState && (
+              <Marker role="status">
+                <MarkerIcon>
+                  <Spinner />
+                </MarkerIcon>
+                <MarkerContent className="shimmer">Thinking...</MarkerContent>
+              </Marker>
+            )
+          }
+        </div>
 
       </div>
 
-      {/* 3. FOOTER PROMPT BOX AND SEND ACTION */}
-      <div className="border-t border-border pt-4 pb-6 bg-background">
+
+      <div className="max-w-4xl mx-auto w-full px-4 border-t border-border pt-4 pb-6 bg-background">
         <div className="relative flex items-center border border-input rounded-xl bg-muted/30 p-2 focus-within:ring-1 focus-within:ring-ring">
           <Textarea
             value={input}

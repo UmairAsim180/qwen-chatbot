@@ -28,11 +28,11 @@ export default function RootLayout({
   return (
     <html
       lang="en"
-      className={cn("h-full", "antialiased", "dark", geistSans.variable, geistMono.variable, "font-sans", spaceGrotesk.variable)}
+      className={cn("h-full", "antialiased", "dark", geistSans.variable, geistMono.variable, "font-sans", spaceGrotesk.variable, "overflow-hidden")}
       suppressHydrationWarning
     >
-      <body className="min-h-full flex flex-col">
-        <main className="flex-1 p-4">
+      <body className="min-h-full flex flex-col overflow-hidden">
+        <main className="flex-1 p-4 overflow-hidden">
           {children}
         </main>
       </body>

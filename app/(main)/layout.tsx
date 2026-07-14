@@ -4,7 +4,7 @@ import "@/app/globals.css"
 import { cn } from "@/lib/utils";
 import { SidebarProvider, SidebarTrigger } from "@/components/ui/sidebar";
 import { AppSidebar } from "@/components/layout/Sidebar";
-// 1. Import the TooltipProvider from your UI folder
+
 import { TooltipProvider } from "@/components/ui/tooltip";
 import { auth } from "@/auth";
 import { redirect } from "next/navigation";
@@ -31,10 +31,10 @@ export default async function RootLayout({
 }: Readonly<{
   children: React.ReactNode;
 }>) {
-  // 1. Ask NextAuth if there is a valid session
+  
   const session = await auth();
 
-  // 2. If they are not logged in, kick them back to the login page immediately
+  
   if (!session) {
     redirect("/login");
   }
@@ -42,15 +42,14 @@ export default async function RootLayout({
   return (
     <html
       lang="en"
-      className={cn("h-full", "antialiased", "dark", geistSans.variable, geistMono.variable, "font-sans", spaceGrotesk.variable)}
+      className={cn("h-full", "antialiased", "dark", geistSans.variable, geistMono.variable, "font-sans", spaceGrotesk.variable, "overflow-hidden")}
       suppressHydrationWarning
     >
-      <body className="min-h-full flex flex-col">
-        {/* 2. Wrap the contents inside TooltipProvider inside the SidebarProvider */}
+      <body className="min-h-full flex flex-col overflow-hidden">
         <SidebarProvider>
           <TooltipProvider>
             <AppSidebar />
-            <main className="flex-1 p-4">
+            <main className="flex-1 p-4 overflow-hidden">
               <SidebarTrigger />
               {children}
             </main>

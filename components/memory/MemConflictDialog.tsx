@@ -18,10 +18,6 @@ const MemConflictDialog = ({ conflicts, isAlertOpen, setAlertOpen }: { conflicts
 
                 await memoryAction(undefined, 'deactivate', undefined, conflict.newFact)
                 break;
-            case 'keep_both':
-                // remove first from conflicts
-
-                break;
             default:
                 break;
         }
@@ -30,12 +26,6 @@ const MemConflictDialog = ({ conflicts, isAlertOpen, setAlertOpen }: { conflicts
         else
             setCurrConflict((prev) => (prev + 1) < conflicts.length ? prev + 1 : 0)
     }
-    useEffect(() => {
-        console.log("Conflict: Dialog ")
-        console.log(conflict)
-        console.log("Array: Dialog ")
-        console.log(conflicts)
-    }, [conflict, conflicts])
 
     return (
         <AlertDialog open={isAlertOpen}>

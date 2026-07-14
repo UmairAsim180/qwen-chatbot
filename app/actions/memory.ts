@@ -195,7 +195,9 @@ export async function deleteAllMemory() {
             throw new Error("Unauthorized User")
         }
         await connectDB()
-        Memory.deleteMany({ userId: session.user.id })
+        await Memory.deleteMany({ userId: session.user.id })
+        return { success: true, message: 'All memories deleted successfully' };
+        
     } catch (error) {
         console.error("Failed to delete all memories:", error);
         throw new Error("Failed to delete all memories")

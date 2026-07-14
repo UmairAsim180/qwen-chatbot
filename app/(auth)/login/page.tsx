@@ -2,6 +2,7 @@
 
 import { useState } from "react";
 import { signIn } from "next-auth/react";
+import { useRouter } from "next/navigation"; 
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
@@ -18,20 +19,38 @@ import Link from "next/link";
 export default function LoginForm() {
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
+  const [error, setError] = useState("");
+  const router = useRouter(); 
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
-    // This connects directly to the authorize function we wrote earlier!
-    await signIn("credentials", {
-      email,
-      password,
-      redirectTo: "/", // Where to go after success
-    });
+    setError(""); 
+
+    try {
+      
+      const result = await signIn("credentials", {
+        redirect: false, 
+        email,
+        password,
+      });
+
+      
+      if (result?.error) {
+        console.error("Login error:", result.error);
+        setError("Invalid email or password.");
+      } else {
+        
+        router.push("/");
+        router.refresh(); 
+      }
+    } catch (error) {
+      console.error("Unexpected error:", error);
+      setError("An unexpected error occurred.");
+    }
   };
 
   return (
     <div className="flex min-h-screen w-full items-center justify-center p-6 md:p-10">
-
       <Card className="w-full max-w-sm mx-auto">
         <CardHeader>
           <CardTitle className="text-2xl">Login</CardTitle>
@@ -67,6 +86,10 @@ export default function LoginForm() {
                 onChange={(e) => setPassword(e.target.value)}
               />
             </div>
+            
+            {/* Error message displays here! */}
+            <p className="text-sm text-destructive">{error}</p>
+
             <Button type="submit" className="w-full">
               Login
             </Button>

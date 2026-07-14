@@ -127,7 +127,9 @@ export async function deleteAllChats() {
             throw new Error("Unauthorized User")
         }
         await connectDB()
-        Chat.deleteMany({ userId: session.user.id })
+        await Chat.deleteMany({ userId: session.user.id })
+        return { success: true, message: 'All chats deleted successfully' };
+        
     } catch (error) {
         console.error("Failed to delete all chats:", error);
         throw new Error("Failed to delete all chats")
